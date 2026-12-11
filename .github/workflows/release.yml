@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [darwin-arm64, darwin-x64, linux-arm64, linux-x64, alpine-arm64, alpine-x64, win32-arm64, win32-x64]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/build-tsdk.mjs ${{ matrix.target }}
+      - run: npx vsce package --target ${{ matrix.target }} --out vscode-tsrs-${{ matrix.target }}.vsix
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix-${{ matrix.target }}
+          path: vscode-tsrs-${{ matrix.target }}.vsix
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: vsix-*
+          merge-multiple: true
+      - run: npx vsce publish --oidc --packagePath vscode-tsrs-*.vsix
+      - run: gh release create "$GITHUB_REF_NAME" vscode-tsrs-*.vsix --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

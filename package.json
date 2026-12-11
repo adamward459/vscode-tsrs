@@ -1,0 +1,54 @@
+{
+  "name": "vscode-tsrs",
+  "displayName": "TypeScript (tsrs)",
+  "description": "Replace the TypeScript language server in VS Code with tsrs, the Rust port of TypeScript 7.",
+  "version": "0.1.0",
+  "publisher": "adamward459",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adamward459/vscode-tsrs.git"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "typescript",
+    "tsrs",
+    "tsgo",
+    "rust",
+    "language server"
+  ],
+  "engines": {
+    "vscode": "^1.126.0"
+  },
+  "extensionDependencies": [
+    "TypeScriptTeam.native-preview"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "tsrs.enable",
+        "title": "Use tsrs",
+        "category": "tsrs"
+      },
+      {
+        "command": "tsrs.disable",
+        "title": "Use Bundled TypeScript 7",
+        "category": "tsrs"
+      }
+    ]
+  },
+  "scripts": {
+    "tsdk": "node scripts/build-tsdk.mjs",
+    "check": "node --check extension.js && node --check scripts/build-tsdk.mjs"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "tsrs": "7.1.0-rc.3"
+  }
+}
